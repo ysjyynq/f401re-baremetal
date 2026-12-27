@@ -2,10 +2,15 @@
 #include <stdint.h>
 
 // STM32F401RE registers. The Nucleo user LED (LD2) is on PA5.
-#define RCC_AHB1ENR (*(volatile uint32_t *)0x40023830U)
-#define GPIOA_BSRR (*(volatile uint32_t *)0x40020018U)
-#define GPIOA_MODER (*(volatile uint32_t *)0x40020000U)
-#define GPIOA_ODR (*(volatile uint32_t *)0x40020014U)
+#define RCC_BASE 0x40023800U
+#define GPIOA_BASE 0x40020000U
+
+#define RCC_AHB1ENR (*(volatile uint32_t *)(RCC_BASE + 0x30U))
+
+#define GPIOA_MODER (*(volatile uint32_t *)(GPIOA_BASE + 0x00U))
+#define GPIOA_ODR (*(volatile uint32_t *)(GPIOA_BASE + 0x14U))
+#define GPIOA_BSRR (*(volatile uint32_t *)(GPIOA_BASE + 0x18U))
+
 #define LED_PIN 5U
 
 void LED_Init(void)
