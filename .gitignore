@@ -1,0 +1,32 @@
+# Build directories
+build/
+Debug/
+Release/
+
+# Compiled files
+*.o
+*.obj
+*.elf
+*.hex
+*.bin
+*.map
+*.su
+*.d
+
+# Local IDE settings
+.vscode/
+.settings/
+
+# Local CMake settings
+CMakeUserPresets.json
+
+# OS files
+.DS_Store
+Thumbs.db
+# STM32 project generator metadata and local caches
+project-description.json
+.cache/
+.env
+.env.*
+*.pem
+*.key

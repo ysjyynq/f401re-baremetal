@@ -1,0 +1,50 @@
+name: Firmware
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Arm toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Compile and link both presets
+        run: |
+          for preset in Debug Release; do
+            cmake --preset "$preset"
+            cmake --build --preset "$preset"
+            arm-none-eabi-size "build/$preset/f401re_baremetal.elf"
+          done
+
+  commits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check Conventional Commit subjects
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$HEAD_SHA"
+          if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            range="$BASE..$HEAD_SHA"
+          fi
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: [^[:space:]].*'
+          git log --no-merges --format=%s "$range" > "$RUNNER_TEMP/subjects"
+          while IFS= read -r subject; do
+            if [[ ! "$subject" =~ $pattern || ${#subject} -gt 72 ]]; then
+              echo "Use type(scope): description in 72 characters or fewer."
+              exit 1
+            fi
+          done < "$RUNNER_TEMP/subjects"
