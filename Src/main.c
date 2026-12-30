@@ -17,20 +17,23 @@
  ******************************************************************************
  */
 
+#include "button.h"
 #include "led.h"
-#include <stdint.h>
 
 int main(void)
 {
     LED_Init();
+    Button_Init();
 
     while (1)
     {
-        LED_Toggle();
-
-        // Approximate delay for a visible blink. Timing depends on the CPU clock.
-        for (volatile uint32_t i = 0; i < 500000U; ++i)
+        if (Button_Read())
         {
+            LED_On();
+        }
+        else
+        {
+            LED_Off();
         }
     }
 }
